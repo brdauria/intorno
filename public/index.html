@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#183e39"><meta name="description" content="Un laboratorio visivo per capire i limiti. Muovi epsilon, trova delta, esplora esempi e controesempi.">
+<title>Intorno — il limite, da vicino</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='14' fill='%23183e39'/%3E%3Ctext x='25' y='36' text-anchor='middle' font-size='40' fill='%23e1edb8'%3Eδ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'local'},options:{enableMenu:false},startup:{ready(){MathJax.startup.defaultReady();document.dispatchEvent(new Event('math-ready'));}}};</script>
+<script defer src="vendor/mathjax.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#top" aria-label="Intorno, home"><span class="brand-icon">δ</span>intorno<span class="brand-dot">.</span></a><span class="topnote">UN LABORATORIO DI ANALISI</span><button id="helpButton" class="quiet" aria-label="Come si usa">Come funziona <span class="circle-help">?</span></button></header>
+<main>
+ <div class="intro"><div><div class="eyebrow">MENO FORMULE A MEMORIA. PIÙ INTUIZIONE.</div><h1>Il limite, <em>da vicino.</em></h1></div><p>Scegli quanto vicino.<br>Scopri quanto basta.</p></div>
+ <section class="workspace" aria-label="Laboratorio dei limiti">
+ <aside class="controls">
+  <div class="step"><span>01</span><h2>La tua funzione</h2></div>
+  <form id="functionForm"><label class="function-input"><span>f(x) =</span><input id="expression" aria-label="Espressione della funzione" value="x^2" spellcheck="false" autocomplete="off"><button type="submit" aria-label="Disegna la funzione" title="Disegna · Invio">↵</button></label></form>
+  <div id="error" role="alert"></div>
+  <div class="preview" id="functionPreview"></div>
+  <div class="keyboard" aria-label="Tastiera matematica"><button data-insert="x">x</button><button data-insert="^2">x²</button><button data-insert="^()" data-back="1">xⁿ</button><button data-insert="()/()" data-back="4">a/b</button><button data-insert="sqrt()" data-back="1">√</button><button data-insert="abs()" data-back="1">|x|</button><button data-insert="exp()" data-back="1">eˣ</button><button data-insert="ln()" data-back="1">ln</button><button data-insert="("> ( </button><button data-insert=")"> ) </button><button data-insert="sin()" data-back="1">sin</button><button data-insert="pi">π</button></div>
+  <div class="separator"></div>
+  <div class="step"><span>02</span><h2>Dove ti avvicini?</h2></div>
+  <div class="segmented" id="modeButtons" aria-label="Destinazione di x"><button data-mode="finite" class="active">Un punto</button><button data-mode="plus">+∞</button><button data-mode="minus">−∞</button></div>
+  <div id="finiteControls" class="paired"><label class="number-box">x₀ <input id="point" type="number" step="any" value="1" aria-label="Punto x zero"></label><select id="side" aria-label="Lato di avvicinamento"><option value="both">Da entrambi i lati</option><option value="left">Da sinistra ⁻</option><option value="right">Da destra ⁺</option></select></div>
+  <div class="destination"><span>Il limite proposto</span><select id="target" aria-label="Tipo di limite"><option value="finite">L finito</option><option value="plus">+∞</option><option value="minus">−∞</option></select></div>
+  <label class="number-box limit-box" id="limitBox">L <input id="limit" type="number" step="any" value="1" aria-label="Limite proposto L"><span class="muted">prova a cambiarlo</span></label>
+  <div class="separator"></div>
+  <div class="step"><span>03</span><h2 id="epsilonTitle">Scegli la precisione</h2></div>
+  <div class="precision"><div class="epsilon-symbol" id="precisionSymbol">ε</div><div class="precision-content"><label id="precisionLabel" for="precisionNumber">Distanza da L</label><input id="precisionNumber" type="number" min="0.000001" step="any" value="0.7" aria-label="Valore di epsilon"></div><div class="vertical-slider"><input id="epsilonSlider" type="range" min="0" max="1000" value="600" orient="vertical" aria-label="Varia epsilon"></div></div>
+  <div class="auto-row"><label class="switch-label"><input id="autoDelta" type="checkbox" checked><span class="switch"></span>Trova <span id="autoSymbol">δ</span> automaticamente</label></div>
+  <div class="delta-control"><div><span id="deltaLabel">Intorno δ</span><output id="deltaValue"></output></div><input id="deltaSlider" aria-label="Varia delta manualmente" type="range" min="0" max="1000" value="400"></div>
+ </aside>
+ <div class="graph-panel">
+  <div class="graph-top"><div class="graph-heading" id="limitFormula"></div><div class="graph-tools"><button id="zoomIn" aria-label="Ingrandisci" title="Ingrandisci">+</button><button id="zoomOut" aria-label="Riduci" title="Riduci">−</button><button id="fit" aria-label="Inquadra intorno" title="Inquadra intorno">⌖</button><button id="resetView" aria-label="Ripristina vista" title="Ripristina vista">↺</button></div></div>
+  <div class="plot-wrap"><svg id="plot" role="img" aria-label="Grafico interattivo della funzione, con fascia epsilon azzurra e intorno delta rosa" viewBox="0 0 880 510"></svg><div class="plot-hint">Trascina le linee per esplorare</div></div>
+  <div class="legend"><span><i class="line-swatch"></i>La funzione</span><span><i class="blue-swatch"></i>La fascia ε</span><span><i class="pink-swatch"></i>L’intorno δ</span></div>
+  <div class="result" id="result" aria-live="polite"><div class="result-main"><span id="resultIcon" class="result-icon">✓</span><div><strong id="resultTitle"></strong><p id="resultText"></p></div><div id="resultNumber"></div></div><div id="condition" class="condition"></div></div>
+ </div>
+ </section>
+ <section class="examples" aria-label="Esempi e controesempi"><div class="examples-header"><h2>Un’idea. Un esperimento.</h2><div class="example-tabs"><button data-category="examples" class="active">Esempi</button><button data-category="counter">Controesempi <span>↗</span></button></div></div><div id="presetList" class="preset-list"></div></section>
+ <footer><span>Capire è una questione di vicinanza.</span><span id="methodNote">Esempio con verifica analitica</span></footer>
+</main>
+<dialog id="help"><button id="closeHelp" class="close" aria-label="Chiudi">×</button><div class="eyebrow">TRE GESTI, UN’IDEA</div><h2>Quanto vicino è abbastanza?</h2><p><b class="blue-text">1. Scegli ε.</b> La fascia azzurra racchiude i valori accettabili di f(x).</p><p><b class="pink-text">2. Restringi δ.</b> Nel rosa, ogni punto del grafico deve restare nell’azzurro. Il punto x₀ è escluso.</p><p><b>3. Prova un altro L.</b> Se è sbagliato, una fascia abbastanza stretta lo rivela.</p><div id="definition"></div><p class="small">Una sola ε non dimostra un limite: deve funzionare per ogni ε &gt; 0. All’infinito, δ lascia il posto a una soglia A; per un limite infinito scegli un’altezza M &gt; 0.</p><p class="small">I preset indicati sono verificati analiticamente. Le formule libere usano campioni numerici: possono suggerire un intorno, ma non costituiscono una dimostrazione.</p></dialog>
+</body></html>
